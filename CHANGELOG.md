@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.3](https://github.com/lezli01/hotrulez/compare/v0.8.2...v0.8.3) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* release 0.8.3 ([#65](https://github.com/lezli01/hotrulez/issues/65)) ([49f1f88](https://github.com/lezli01/hotrulez/commit/49f1f88e5bb55308e7d79118b6163cd330d8be92))
+
 ## [0.8.2](https://github.com/lezli01/hotrulez/compare/v0.8.1...v0.8.2) (2026-09-08)
 
 
