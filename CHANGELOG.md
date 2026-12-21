@@ -3,9 +3,11 @@
 ## [0.8.3](https://github.com/lezli01/hotrulez/compare/v0.8.2...v0.8.3) (2026-12-21)
 
 
-### Miscellaneous Chores
+### Maintenance
 
-* release 0.8.3 ([#65](https://github.com/lezli01/hotrulez/issues/65)) ([49f1f88](https://github.com/lezli01/hotrulez/commit/49f1f88e5bb55308e7d79118b6163cd330d8be92))
+* Build with Kotlin 2.5.0, IntelliJ Platform Gradle Plugin 2.20.1, and Gradle 9.9.4; target IntelliJ IDEA 2025.2.6.6 ([#64](https://github.com/lezli01/hotrulez/issues/64)) ([0a9b401](https://github.com/lezli01/hotrulez/commit/0a9b401a48a1d19d6d287e5a0876eb812533f972))
+* Generate the parser and lexer with the IntelliJ Platform Grammar-Kit subplugin, replacing the archived standalone Grammar-Kit plugin ([#64](https://github.com/lezli01/hotrulez/issues/64)) ([0a9b401](https://github.com/lezli01/hotrulez/commit/0a9b401a48a1d19d6d287e5a0876eb812533f972))
+* Verified compatible with IntelliJ-based IDEs 2025.2 through 2026.3
 
 ## [0.8.2](https://github.com/lezli01/hotrulez/compare/v0.8.1...v0.8.2) (2026-09-08)
 
