@@ -1,11 +1,11 @@
-import org.jetbrains.grammarkit.tasks.GenerateLexerTask
-import org.jetbrains.grammarkit.tasks.GenerateParserTask
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.GenerateLexerTask
+import org.jetbrains.intellij.platform.gradle.tasks.GenerateParserTask
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.intellij.platform")
-    id("org.jetbrains.grammarkit")
+    id("org.jetbrains.intellij.platform.grammarkit")
 }
 
 group = "dev.lezli"
@@ -21,8 +21,13 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2025.2.6.3")
+        intellijIdea("2025.2.6.6")
         testFramework(TestFrameworkType.Platform)
+
+        // Parser/lexer generators for the grammarkit subplugin (see below). Pinned
+        // so generated PSI does not shift under an unrelated plugin upgrade.
+        grammarKit("2022.3.2")
+        jflex("1.9.2")
     }
 
     testImplementation("junit:junit:4.13.2")
@@ -41,16 +46,18 @@ kotlin {
 // --- Grammar-Kit + JFlex code generation ---------------------------------
 // Source grammar lives in src/main/grammar; generated parser/PSI/lexer go to
 // build/generated/sources/grammarkit and are added to the main source set.
-// Regenerate explicitly with: ./gradlew generateFirebaseParser generateFirebaseLexer
+// The org.jetbrains.intellij.platform.grammarkit subplugin (which replaced the
+// archived org.jetbrains.grammarkit plugin) registers generateParser and
+// generateLexer and wires their tool classpaths; here we only point them at our
+// grammar. Regenerate explicitly with: ./gradlew generateParser generateLexer
 // (both run automatically before compileKotlin/compileJava).
+//
+// Parser and lexer share one output root, so each task names its exact outputs
+// (pathToParser/pathToPsiRoot, pathToClass): purgeOldFiles then deletes only
+// those, never the other generator's files.
 val generatedSourcesDir = layout.buildDirectory.dir("generated/sources/grammarkit")
 
-grammarKit {
-    jflexRelease.set("1.9.2")
-    grammarKitRelease.set("2022.3.2")
-}
-
-val generateFirebaseParser by tasks.registering(GenerateParserTask::class) {
+val generateParser = tasks.named<GenerateParserTask>("generateParser") {
     sourceFile.set(layout.projectDirectory.file("src/main/grammar/FirebaseRules.bnf"))
     targetRootOutputDir.set(generatedSourcesDir)
     pathToParser.set("dev/lezli/hotrulez/parser/FirebaseRulesParser.java")
@@ -58,11 +65,13 @@ val generateFirebaseParser by tasks.registering(GenerateParserTask::class) {
     purgeOldFiles.set(true)
 }
 
-val generateFirebaseLexer by tasks.registering(GenerateLexerTask::class) {
+// The lexer's package subdirectory is derived from the `package` line in the .flex.
+val generateLexer = tasks.named<GenerateLexerTask>("generateLexer") {
     sourceFile.set(layout.projectDirectory.file("src/main/grammar/FirebaseRules.flex"))
-    targetOutputDir.set(generatedSourcesDir.map { it.dir("dev/lezli/hotrulez/lexer") })
+    targetRootOutputDir.set(generatedSourcesDir)
+    pathToClass.set("dev/lezli/hotrulez/lexer/_FirebaseRulesLexer.java")
     purgeOldFiles.set(true)
-    dependsOn(generateFirebaseParser)
+    dependsOn(generateParser)
 }
 
 sourceSets {
@@ -72,17 +81,17 @@ sourceSets {
 }
 
 tasks.named("compileKotlin") {
-    dependsOn(generateFirebaseParser, generateFirebaseLexer)
+    dependsOn(generateParser, generateLexer)
 }
 
 tasks.named("compileJava") {
-    dependsOn(generateFirebaseParser, generateFirebaseLexer)
+    dependsOn(generateParser, generateLexer)
 }
 
 // Tests reference the generated types directly; make the dependency explicit so a
 // test-only compile never races ahead of generation.
 tasks.named("compileTestKotlin") {
-    dependsOn(generateFirebaseParser, generateFirebaseLexer)
+    dependsOn(generateParser, generateLexer)
 }
 
 // The platform test framework boots a real IDE whose home is the distribution the

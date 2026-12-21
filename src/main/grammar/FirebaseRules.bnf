@@ -8,7 +8,7 @@
  * (firebase.google.com/docs/firestore/security/rules-structure and rules-conditions).
  *
  * Generation (also runs automatically before compileKotlin/compileJava):
- *   ./gradlew generateFirebaseParser generateFirebaseLexer
+ *   ./gradlew generateParser generateLexer
  * Lexer source: src/main/grammar/FirebaseRules.flex
  *
  * Design notes:
