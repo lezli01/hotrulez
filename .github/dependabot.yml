@@ -4,8 +4,20 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Kotlin and the IntelliJ Platform Gradle plugin move together often enough
+      # that one PR (and one CI run) per week beats several racing PRs. Major
+      # bumps still arrive individually so they get their own review.
+      gradle-minor-and-patch:
+        update-types:
+          - minor
+          - patch

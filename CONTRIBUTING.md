@@ -41,7 +41,7 @@ The parser, typed PSI, and parsing lexer are generated from
 automatically before compilation; to regenerate explicitly:
 
 ```bash
-./gradlew generateFirebaseParser generateFirebaseLexer
+./gradlew generateParser generateLexer
 ```
 
 ## Building and running

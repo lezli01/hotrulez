@@ -102,17 +102,6 @@ checks available, such as:
 - Annotation or inspection tests for invalid Firebase Rules constructs.
 - Gradle plugin verification tasks before release-oriented changes.
 
-## OpenWiki
-
-This repository has documentation located in the `/openwiki` directory.
-
-Start here:
-- [OpenWiki quickstart](openwiki/quickstart.md)
-
-OpenWiki includes repository overview, architecture notes, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
-
-When working in this repository, read the OpenWiki quickstart first, then follow its links to the relevant architecture, workflow, domain, operation, and testing notes.
-
 Update this file when the project gains concrete build commands, test commands,
 or a different implementation stack.
 
@@ -123,7 +112,7 @@ work being changed:
 
 - `./gradlew test` for the current lexer, syntax highlighting, file type,
   parser, and formatter tests.
-- `./gradlew generateFirebaseParser generateFirebaseLexer` to regenerate the
+- `./gradlew generateParser generateLexer` to regenerate the
   parser/PSI and lexer from the grammar. These run automatically before
   `compileKotlin`/`compileJava`, so a normal build/test already regenerates.
 
@@ -135,7 +124,10 @@ The Firebase Rules grammar source lives in `src/main/grammar/`:
   the coarse highlighting lexer in `lexer/FirebaseRulesLexer.kt`).
 
 Generated sources are written to `build/generated/sources/grammarkit` (not
-committed). The grammar was synthesised from the nicbytes and grimsteel
+committed). Generation uses the `org.jetbrains.intellij.platform.grammarkit`
+subplugin of the IntelliJ Platform Gradle Plugin (the standalone
+`org.jetbrains.grammarkit` plugin is archived); Grammar-Kit and JFlex versions
+are pinned in the `intellijPlatform { grammarKit(...); jflex(...) }` dependencies. The grammar was synthesised from the nicbytes and grimsteel
 tree-sitter Firestore grammars and reconciled against official Firebase docs.
 
 Editor conveniences live in `dev.lezli.hotrulez.editor`: `FirebaseRulesBraceMatcher`
@@ -230,7 +222,7 @@ implementation). Add focused tests in `FirebaseRulesStructureViewTest`,
 
 When a grammar change is needed to expose a PSI accessor or a named-element
 interface, make the narrowest `.bnf` change, re-run
-`./gradlew generateFirebaseParser generateFirebaseLexer` (a normal build already
+`./gradlew generateParser generateLexer` (a normal build already
 does), and keep generated and handwritten code separated. Add focused tests in the
 matching `FirebaseRulesResolveTest` / `FirebaseRulesFindUsagesTest` /
 `FirebaseRulesRenameTest` / `FirebaseRulesCompletionTest`.
